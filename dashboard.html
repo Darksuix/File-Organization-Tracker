@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -26,8 +27,17 @@
       flex-wrap: wrap;
       gap: 10px;
     }
-    .top-bar h1 { margin: 0; font-size: 22px; }
-    .top-bar p  { margin: 4px 0 0 0; font-size: 14px; color: #cbd5e1; }
+
+    .top-bar h1 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    .top-bar p {
+      margin: 4px 0 0 0;
+      font-size: 14px;
+      color: #cbd5e1;
+    }
 
     .logout-button {
       padding: 8px 16px;
@@ -38,7 +48,10 @@
       font-size: 14px;
       cursor: pointer;
     }
-    .logout-button:hover { background-color: #991b1b; }
+
+    .logout-button:hover {
+      background-color: #991b1b;
+    }
 
     /* ---------- Main content ---------- */
     .container {
@@ -64,7 +77,11 @@
       flex-wrap: wrap;
       gap: 10px;
     }
-    .card-header h2 { margin: 0; font-size: 18px; }
+
+    .card-header h2 {
+      margin: 0;
+      font-size: 18px;
+    }
 
     select {
       padding: 6px;
@@ -74,7 +91,10 @@
     }
 
     /* ---------- Table ---------- */
-    .table-wrapper { overflow-x: auto; }
+    .table-wrapper {
+      overflow-x: auto;
+    }
+
 
     table {
       width: 100%;
@@ -94,7 +114,9 @@
       border-bottom: 1px solid #e2e8f0;
     }
 
-    tr:hover { background-color: #f8fafc; }
+    tr:hover {
+      background-color: #f8fafc;
+    }
 
     /* ---------- File type labels (colored tags) ---------- */
     .tag {
@@ -104,12 +126,36 @@
       font-size: 12px;
       font-weight: bold;
     }
-    .tag-word  { background-color: #dbeafe; color: #1d4ed8; }
-    .tag-excel { background-color: #dcfce7; color: #15803d; }
-    .tag-ppt   { background-color: #ffedd5; color: #c2410c; }
-    .tag-pdf   { background-color: #fee2e2; color: #b91c1c; }
-    .tag-image { background-color: #f3e8ff; color: #7e22ce; }
-    .tag-other { background-color: #e2e8f0; color: #475569; }
+
+    .tag-word {
+      background-color: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .tag-excel {
+      background-color: #dcfce7;
+      color: #15803d;
+    }
+
+    .tag-ppt {
+      background-color: #ffedd5;
+      color: #c2410c;
+    }
+
+    .tag-pdf {
+      background-color: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .tag-image {
+      background-color: #f3e8ff;
+      color: #7e22ce;
+    }
+
+    .tag-other {
+      background-color: #e2e8f0;
+      color: #475569;
+    }
 
     /* ---------- Empty message ---------- */
     #empty-message {
@@ -125,6 +171,60 @@
       color: #64748b;
       background-color: #f8fafc;
       border-top: 1px solid #e2e8f0;
+    }
+
+    /* ---------- Who sent the files ---------- */
+    .sender-section {
+      padding: 20px;
+    }
+
+    .sender-section h3 {
+      margin: 0 0 12px 0;
+      font-size: 16px;
+    }
+
+    .graph-row {
+      display: flex;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+
+    .graph-name {
+      width: 140px;
+    }
+
+    .graph-track {
+      flex: 1;
+      background-color: #e2e8f0;
+      border-radius: 6px;
+      height: 22px;
+    }
+
+    .graph-bar {
+      background-color: #1e3a8a;
+      height: 22px;
+      border-radius: 6px;
+    }
+
+    .graph-count {
+      width: 30px;
+      text-align: right;
+      font-weight: bold;
+    }
+
+    .log-item {
+      padding: 10px;
+      margin-bottom: 8px;
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    .log-time {
+      font-size: 11px;
+      color: #94a3b8;
     }
   </style>
 </head>
@@ -160,6 +260,7 @@
         </div>
       </div>
 
+
       <div class="table-wrapper">
         <table>
           <thead>
@@ -180,6 +281,24 @@
       <div id="empty-message">No documents found.</div>
 
       <div class="footer-note" id="footer-note"></div>
+    </div>
+    <!-- ===== Who Sent Files: graph and log ===== -->
+    <div class="card" style="margin-top: 20px;">
+
+      <div class="card-header">
+        <h2>Who Sent the Files</h2>
+      </div>
+
+      <div class="sender-section">
+        <!-- Bar graph -->
+        <h3>Files Sent Per Person</h3>
+        <div id="sender-graph"></div>
+
+        <!-- Log -->
+        <h3>Recent Upload Log</h3>
+        <div id="upload-log"></div>
+      </div>
+
     </div>
   </div>
 
@@ -218,13 +337,14 @@
     //   from     - who sent it
     //   to       - where it is going
     var documents = [
-      { fileName: "Budget Proposal 2026.xlsx",    time: "2026-12-14 09:15", from: "Accounting Office",   to: "Governor's Office" },
-      { fileName: "Memo on Road Repairs.docx",    time: "2026-12-14 10:30", from: "Engineering Office",  to: "Provincial Administrator" },
-      { fileName: "Tourism Presentation.pptx",    time: "2026-12-13 14:00", from: "Tourism Office",      to: "Sangguniang Panlalawigan" },
-      { fileName: "Signed Resolution No. 45.pdf", time: "2026-12-13 16:45", from: "Secretary to the SP", to: "Records Section" },
-      { fileName: "Site Photo - Bridge.jpg",      time: "2026-12-12 08:20", from: "Engineering Office",  to: "Provincial Administrator" },
-      { fileName: "Meeting Notes.txt",            time: "2026-12-12 11:05", from: "HR Office",           to: "Records Section" }
+      { fileName: "Budget Proposal 2026.xlsx", sentBy: "Maria Santos", time: "2026-12-14 09:15", from: "Accounting Office", to: "Governor's Office" },
+      { fileName: "Memo on Road Repairs.docx", sentBy: "Juan Dela Cruz", time: "2026-12-14 10:30", from: "Engineering Office", to: "Provincial Administrator" },
+      { fileName: "Tourism Presentation.pptx", sentBy: "Ana Reyes", time: "2026-12-13 14:00", from: "Tourism Office", to: "Sangguniang Panlalawigan" },
+      { fileName: "Signed Resolution No. 45.pdf", sentBy: "Pedro Garcia", time: "2026-12-13 16:45", from: "Secretary to the SP", to: "Records Section" },
+      { fileName: "Site Photo - Bridge.jpg", sentBy: "Juan Dela Cruz", time: "2026-12-12 08:20", from: "Engineering Office", to: "Provincial Administrator" },
+      { fileName: "Meeting Notes.txt", sentBy: "Liza Mendoza", time: "2026-12-12 11:05", from: "HR Office", to: "Records Section" }
     ];
+
 
     // NOTE FOR LATER:
     // When the Excel data is ready, you will only need to change the
@@ -328,15 +448,102 @@
 
       footerNote.textContent = "Showing " + shownCount + " of " + documents.length + " documents";
     }
+    // ---------- Bar graph: how many files each person sent ----------
+    function showSenderGraph() {
+      var graph = document.getElementById("sender-graph");
+      graph.innerHTML = "";
+
+      // Step 1: count the files for each person
+      var counts = {};
+      for (var i = 0; i < documents.length; i++) {
+        var name = documents[i].sentBy;
+        if (counts[name]) {
+          counts[name] = counts[name] + 1;
+        } else {
+          counts[name] = 1;
+        }
+      }
+
+      // Step 2: find the biggest count (used to size the bars)
+      var biggest = 0;
+      for (var person in counts) {
+        if (counts[person] > biggest) {
+          biggest = counts[person];
+        }
+      }
+
+      // Step 3: draw one row for each person
+      for (var person in counts) {
+        var row = document.createElement("div");
+        row.className = "graph-row";
+
+        var nameDiv = document.createElement("div");
+        nameDiv.className = "graph-name";
+        nameDiv.textContent = person;
+
+        var track = document.createElement("div");
+        track.className = "graph-track";
+
+        var bar = document.createElement("div");
+        bar.className = "graph-bar";
+        bar.style.width = (counts[person] / biggest * 100) + "%";
+        track.appendChild(bar);
+
+        var countDiv = document.createElement("div");
+        countDiv.className = "graph-count";
+        countDiv.textContent = counts[person];
+
+        row.appendChild(nameDiv);
+        row.appendChild(track);
+        row.appendChild(countDiv);
+        graph.appendChild(row);
+      }
+    }
 
 
-    // ---------- Update the table when changes ----------
-    typeFilter.addEventListener("change", showDocuments);
+    // ---------- Log: newest uploads first ----------
+    function showUploadLog() {
+      var log = document.getElementById("upload-log");
+      log.innerHTML = "";
+
+      // Make a copy of the list so the original order is not changed
+      var sorted = documents.slice();
+
+      // Sort so the newest time comes first
+      sorted.sort(function (a, b) {
+        if (a.time < b.time) {
+          return 1;
+        } else {
+          return -1;
+        }
+      });
+
+      for (var i = 0; i < sorted.length; i++) {
+        var doc = sorted[i];
+
+        var item = document.createElement("div");
+        item.className = "log-item";
+
+        var message = document.createElement("div");
+        message.textContent = doc.sentBy + " sent " + doc.fileName + " to " + doc.to;
+
+        var time = document.createElement("div");
+        time.className = "log-time";
+        time.textContent = doc.time;
+
+        item.appendChild(message);
+        item.appendChild(time);
+        log.appendChild(item);
+      }
+    }
 
 
-    // ---------- Show the table when the page first loads ----------
+    // ---------- Show everything when the page loads ----------
     showDocuments();
+    showSenderGraph();
+    showUploadLog();
   </script>
 
 </body>
+
 </html>
