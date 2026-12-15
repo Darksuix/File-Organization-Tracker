@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Provincial Capitol DigiTrail - Login</title>
+
+  <style>
+    /* ---------- Basic page setup ---------- */
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: #f1f5f9;
+      color: #1e293b;
+    }
+
+    /* ---------- Top banner ---------- */
+    .top-banner {
+      background-color: #0f294a;
+      color: white;
+      padding: 12px 20px;
+      border-bottom: 4px solid #eab308;
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+    }
+
+    /* ---------- Layout: login card on the left, log on the right ---------- */
+    .container {
+      max-width: 1000px;
+      margin: 30px auto;
+      padding: 0 15px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .card {
+      background-color: white;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .login-card {
+      flex: 3;
+      min-width: 300px;
+    }
+
+    .log-card {
+      flex: 2;
+      min-width: 260px;
+    }
+
+    /* ---------- Card header (blue part with the seal) ---------- */
+    .card-header {
+      background-color: #1e3a8a;
+      color: white;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .seal {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background-color: white;
+      border: 3px solid #eab308;
+      object-fit: contain;
+    }
+
+    /* Shown only if the seal image can't be loaded */
+    .seal-fallback {
+      display: none;
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background-color: white;
+      color: #0f294a;
+      border: 3px solid #eab308;
+      font-weight: bold;
+      font-size: 12px;
+      text-align: center;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-header h1 {
+      margin: 0;
+      font-size: 24px;
+    }
+
+    .card-header p {
+      margin: 5px 0 0 0;
+      font-size: 14px;
+    }
+
+    /* ---------- Form ---------- */
+    .card-body {
+      padding: 25px;
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 5px;
+      font-size: 14px;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 15px;
+      border: 1px solid #94a3b8;
+      border-radius: 8px;
+      font-size: 16px;
+      box-sizing: border-box;
+    }
+
+    .password-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .link-button {
+      background: none;
+      border: none;
+      color: #1e3a8a;
+      cursor: pointer;
+      font-size: 13px;
+      text-decoration: underline;
+      padding: 0;
+    }
+
+    .button-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      font-size: 14px;
+    }
+
+    .main-button {
+      width: 100%;
+      padding: 12px;
+      background-color: #0f294a;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .main-button:hover {
+      background-color: #1e3a8a;
+    }
+
+    .main-button:disabled {
+      background-color: #64748b;
+      cursor: not-allowed;
+    }
+
+    .small-button {
+      padding: 4px 8px;
+      font-size: 12px;
+      background-color: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    /* ---------- Message box (success / error / warning) ---------- */
+    #message-box {
+      display: none;
+      padding: 12px;
+      margin-bottom: 15px;
+      border-radius: 8px;
+      border: 1px solid;
+      font-size: 14px;
+    }
+
+    .success {
+      background-color: #ecfdf5;
+      border-color: #a7f3d0;
+      color: #064e3b;
+    }
+
+    .error {
+      background-color: #fef2f2;
+      border-color: #fecaca;
+      color: #7f1d1d;
+    }
+
+    .warning {
+      background-color: #fffbeb;
+      border-color: #fde68a;
+      color: #78350f;
+    }
+
+    .security-note {
+      margin-top: 20px;
+      padding-top: 15px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    /* ---------- Login attempt log ---------- */
+    .log-header {
+      background-color: #0f172a;
+      color: white;
+      padding: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .log-header h2 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    #log-list {
+      padding: 15px;
+      max-height: 350px;
+      overflow-y: auto;
+      background-color: #f8fafc;
+    }
+
+    .log-entry {
+      background-color: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .log-entry .name {
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .log-entry .reason {
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    .log-entry .time {
+      font-size: 11px;
+      color: #94a3b8;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: bold;
+      padding: 3px 8px;
+      border-radius: 6px;
+      height: fit-content;
+    }
+
+    .badge-success {
+      background-color: #ecfdf5;
+      color: #047857;
+    }
+
+    .badge-failed {
+      background-color: #fef2f2;
+      color: #b91c1c;
+    }
+
+    .test-credentials {
+      padding: 12px 15px;
+      background-color: #eff6ff;
+      border-top: 1px solid #bfdbfe;
+      font-size: 12px;
+    }
+
+    /* ---------- Footer ---------- */
+    footer {
+      text-align: center;
+      padding: 15px;
+      font-size: 12px;
+      color: #64748b;
+      background-color: white;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    /* ---------- Forgot password popup ---------- */
+    #forgot-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(15, 23, 42, 0.6);
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-box {
+      background-color: white;
+      padding: 25px;
+      border-radius: 12px;
+      max-width: 400px;
+      width: 90%;
+    }
+
+    .modal-info {
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ===== Top banner ===== -->
+  <div class="top-banner">
+    <span>REPUBLIC OF THE PHILIPPINES • PROVINCE OF ILOILO</span>
+    <span id="clock"></span>
+  </div>
+
+  <div class="container">
+
+    <!-- ===== Login card ===== -->
+    <div class="card login-card">
+
+      <div class="card-header">
+        <img class="seal" id="seal-image" src="logo.png" alt="Province of Iloilo Seal">
+        <div class="seal-fallback" id="seal-fallback">ILOILO<br>SEAL</div>
+        <div>
+          <h1>Provincial Capitol DigiTrail</h1>
+          <p>Document Routing, Records &amp; Organization Tracking System</p>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <h2>Sign In to Your Account</h2>
+        <p>Enter your Capitol-issued credentials to continue.</p>
+
+        <!-- Shows success / error messages -->
+        <div id="message-box">
+          <strong id="message-title"></strong>
+          <div id="message-text"></div>
+        </div>
+
+        <form id="login-form">
+          <label for="username">Username or Employee ID</label>
+          <input type="text" id="username" placeholder="e.g., admin or ILO-2026-0142">
+
+          <div class="password-row">
+            <label for="password">Password</label>
+            <button type="button" class="link-button" id="forgot-button">Forgot password?</button>
+          </div>
+          <input type="password" id="password" placeholder="Enter your password">
+
+          <div class="button-row">
+            <label style="font-weight: normal; margin: 0;">
+              <input type="checkbox" id="remember-me"> Keep session active
+            </label>
+            <button type="button" class="small-button" id="demo-button">Use Demo Account</button>
+          </div>
+
+          <button type="submit" class="main-button" id="login-button">Log In to DigiTrail</button>
+          <br><br>
+          <button type="button" class="small-button" id="show-password-button">Show / Hide Password</button>
+        </form>
+
+        <div class="security-note">
+          All login attempts and document access are recorded in accordance with
+          the Provincial Information Security Policy.
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Login attempt log ===== -->
+    <div class="card log-card">
+      <div class="log-header">
+        <h2>Login Attempt Log</h2>
+        <div>
+          <span id="entry-count">0 entries</span>
+          <button type="button" class="small-button" id="clear-button">Clear</button>
+        </div>
+      </div>
+
+      <div id="log-list">
+        <p id="empty-message">No login attempts recorded yet.</p>
+      </div>
+
+      <div class="test-credentials">
+        <strong>Test Credentials:</strong> admin / capitol2026
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    &copy; <span id="year"></span> Provincial Government of Iloilo — Planning Division
+  </footer>
+
+  <!-- ===== Forgot password popup ===== -->
+  <div id="forgot-modal">
+    <div class="modal-box">
+      <h3>Account Recovery</h3>
+      <p>Password resets must be verified through the ICT Management Office.</p>
+      <div class="modal-info">
+        <p><strong>Location:</strong> 3rd Floor, Iloilo Provincial Capitol, Bonifacio Drive, Iloilo City</p>
+        <p><strong>Local:</strong> 412 / 415</p>
+        <p><strong>Email:</strong> digitrail-support@iloilo.gov.ph</p>
+      </div>
+      <br>
+      <button type="button" class="main-button" id="close-modal-button">Understood</button>
+    </div>
+  </div>
+
+
+  <script>
+    // ---------- Get all the elements we need ----------
+    var loginForm = document.getElementById("login-form");
+    var usernameInput = document.getElementById("username");
+    var passwordInput = document.getElementById("password");
+    var loginButton = document.getElementById("login-button");
+    var demoButton = document.getElementById("demo-button");
+    var showPasswordButton = document.getElementById("show-password-button");
+
+    var messageBox = document.getElementById("message-box");
+    var messageTitle = document.getElementById("message-title");
+    var messageText = document.getElementById("message-text");
+
+    var logList = document.getElementById("log-list");
+    var emptyMessage = document.getElementById("empty-message");
+    var entryCount = document.getElementById("entry-count");
+    var clearButton = document.getElementById("clear-button");
+
+    var forgotModal = document.getElementById("forgot-modal");
+    var forgotButton = document.getElementById("forgot-button");
+    var closeModalButton = document.getElementById("close-modal-button");
+
+    // ---------- Valid accounts (demo only!) ----------
+    var validUsers = {
+      "admin": "capitol2026",
+      "ILO-2026-0142": "iloilo123",
+      "records.officer": "digitrail"
+    };
+
+    // ---------- Load saved log from this browser tab ----------
+    var logs = [];
+    var savedLogs = sessionStorage.getItem("loginLogs");
+    if (savedLogs) {
+      logs = JSON.parse(savedLogs);
+    }
+
+    // ---------- Seal image fallback ----------
+    document.getElementById("seal-image").onerror = function () {
+      this.style.display = "none";
+      document.getElementById("seal-fallback").style.display = "flex";
+    };
+
+    // ---------- Clock and year ----------
+    function updateClock() {
+      document.getElementById("clock").textContent = new Date().toLocaleString("en-PH");
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    // ---------- Show a message above the form ----------
+    // type can be "success", "error" or "warning"
+    function showMessage(type, title, text) {
+      messageBox.className = type;
+      messageBox.style.display = "block";
+      messageTitle.textContent = title;
+      messageText.textContent = text;
+    }
+
+    // ---------- Draw the log list on the page ----------
+    function showLogs() {
+      // Remove old entries first
+      var oldEntries = document.querySelectorAll(".log-entry");
+      for (var i = 0; i < oldEntries.length; i++) {
+        oldEntries[i].remove();
+      }
+
+      entryCount.textContent = logs.length + (logs.length === 1 ? " entry" : " entries");
+
+      // Show the "no attempts" text only when the log is empty
+      emptyMessage.style.display = logs.length === 0 ? "block" : "none";
+
+      for (var j = 0; j < logs.length; j++) {
+        var log = logs[j];
+
+        var entry = document.createElement("div");
+        entry.className = "log-entry";
+
+        // Left side: name, reason, time
+        var left = document.createElement("div");
+
+        var nameDiv = document.createElement("div");
+        nameDiv.className = "name";
+        nameDiv.textContent = log.username; // textContent keeps user input safe
+
+        var reasonDiv = document.createElement("div");
+        reasonDiv.className = "reason";
+        reasonDiv.textContent = log.reason;
+
+        var timeDiv = document.createElement("div");
+        timeDiv.className = "time";
+        timeDiv.textContent = log.time;
+
+        left.appendChild(nameDiv);
+        left.appendChild(reasonDiv);
+        left.appendChild(timeDiv);
+
+        // Right side: SUCCESS / FAILED badge
+        var badge = document.createElement("span");
+        badge.textContent = log.status;
+        if (log.status === "SUCCESS") {
+          badge.className = "badge badge-success";
+        } else {
+          badge.className = "badge badge-failed";
+        }
+
+        entry.appendChild(left);
+        entry.appendChild(badge);
+        logList.appendChild(entry);
+      }
+    }
+
+    // ---------- Add a new entry to the log ----------
+    function addLog(username, status, reason) {
+      var newLog = {
+        username: username || "(empty)",
+        status: status,
+        reason: reason,
+        time: new Date().toLocaleString("en-PH")
+      };
+
+      // Put newest first
+      logs.unshift(newLog);
+
+      // Only keep the last 25
+      if (logs.length > 25) {
+        logs.pop();
+      }
+
+      sessionStorage.setItem("loginLogs", JSON.stringify(logs));
+      showLogs();
+    }
+
+    // ---------- Login form submit ----------
+    loginForm.addEventListener("submit", function (event) {
+      event.preventDefault(); // stop the page from reloading
+
+      var username = usernameInput.value.trim();
+      var password = passwordInput.value;
+
+      // Check for empty fields
+      if (username === "" || password === "") {
+        showMessage("warning", "Missing Credentials", "Please enter both your username and password.");
+        addLog(username, "FAILED", "Incomplete credentials submitted");
+        return;
+      }
+
+      // Show a loading state
+      loginButton.disabled = true;
+      loginButton.textContent = "Verifying Credentials...";
+
+      // Wait half a second to pretend we're checking a server
+      setTimeout(function () {
+        loginButton.disabled = false;
+        loginButton.textContent = "Log In to DigiTrail";
+
+        if (validUsers[username] === password) {
+          showMessage("success", "Authentication Successful", "Redirecting...");
+          addLog(username, "SUCCESS", "Authenticated via Capitol Directory");
+          passwordInput.value = "";
+
+          // Remember who logged in
+          sessionStorage.setItem("loggedInUser", username);
+
+          // Wait 1 second so the success message can be seen, then go to the next page
+          setTimeout(function () {
+            window.location.href = "dashboard.html";
+          }, 1000);
+        } else {
+          showMessage("error", "Authentication Failed", "Invalid username or password. Please try again.");
+          addLog(username, "FAILED", "Invalid username or password");
+          passwordInput.select();
+        }
+      }, 550);
+    });
+
+    // ---------- Buttons ----------
+    demoButton.addEventListener("click", function () {
+      usernameInput.value = "admin";
+      passwordInput.value = "capitol2026";
+    });
+
+    showPasswordButton.addEventListener("click", function () {
+      if (passwordInput.type === "password") {
+        passwordInput.type = "text";
+      } else {
+        passwordInput.type = "password";
+      }
+    });
+
+    clearButton.addEventListener("click", function () {
+      logs = [];
+      sessionStorage.removeItem("loginLogs");
+      showLogs();
+    });
+
+    // ---------- Forgot password popup ----------
+    forgotButton.addEventListener("click", function () {
+      forgotModal.style.display = "flex";
+    });
+
+    closeModalButton.addEventListener("click", function () {
+      forgotModal.style.display = "none";
+    });
+
+    // ---------- Show  saved logs when the page  loads ----------
+    showLogs();
+  </script>
+
+</body>
+
+</html>

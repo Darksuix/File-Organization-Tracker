@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DigiTrail Dashboard</title>
+
+  <style>
+    /* ---------- Basic page setup ---------- */
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: #f1f5f9;
+      color: #1e293b;
+    }
+
+    /* ---------- Top bar ---------- */
+    .top-bar {
+      background-color: #0f294a;
+      color: white;
+      padding: 15px 25px;
+      border-bottom: 4px solid #eab308;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .top-bar h1 { margin: 0; font-size: 22px; }
+    .top-bar p  { margin: 4px 0 0 0; font-size: 14px; color: #cbd5e1; }
+
+    .logout-button {
+      padding: 8px 16px;
+      background-color: #b91c1c;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .logout-button:hover { background-color: #991b1b; }
+
+    /* ---------- Main content ---------- */
+    .container {
+      max-width: 1000px;
+      margin: 25px auto;
+      padding: 0 15px;
+    }
+
+    .card {
+      background-color: white;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .card-header {
+      background-color: #1e3a8a;
+      color: white;
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .card-header h2 { margin: 0; font-size: 18px; }
+
+    select {
+      padding: 6px;
+      border-radius: 6px;
+      border: 1px solid #94a3b8;
+      font-size: 14px;
+    }
+
+    /* ---------- Table ---------- */
+    .table-wrapper { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th {
+      background-color: #f8fafc;
+      text-align: left;
+      padding: 12px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+
+    td {
+      padding: 12px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    tr:hover { background-color: #f8fafc; }
+
+    /* ---------- File type labels (colored tags) ---------- */
+    .tag {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .tag-word  { background-color: #dbeafe; color: #1d4ed8; }
+    .tag-excel { background-color: #dcfce7; color: #15803d; }
+    .tag-ppt   { background-color: #ffedd5; color: #c2410c; }
+    .tag-pdf   { background-color: #fee2e2; color: #b91c1c; }
+    .tag-image { background-color: #f3e8ff; color: #7e22ce; }
+    .tag-other { background-color: #e2e8f0; color: #475569; }
+
+    /* ---------- Empty message ---------- */
+    #empty-message {
+      display: none;
+      padding: 30px;
+      text-align: center;
+      color: #64748b;
+    }
+
+    .footer-note {
+      padding: 12px 20px;
+      font-size: 12px;
+      color: #64748b;
+      background-color: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ===== Top bar ===== -->
+  <div class="top-bar">
+    <div>
+      <h1>Welcome to DigiTrail</h1>
+      <p>Logged in as: <span id="user-name"></span></p>
+    </div>
+    <button class="logout-button" id="logout-button">Log Out</button>
+  </div>
+
+  <!-- ===== Document table ===== -->
+  <div class="container">
+    <div class="card">
+
+      <div class="card-header">
+        <h2>Tracked Documents</h2>
+        <div>
+          <label for="type-filter">Show: </label>
+          <select id="type-filter">
+            <option value="All">All file types</option>
+            <option value="Word">Word</option>
+            <option value="Excel">Excel</option>
+            <option value="PowerPoint">PowerPoint</option>
+            <option value="PDF">PDF</option>
+            <option value="Image">Image</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>File Name</th>
+              <th>File Type</th>
+              <th>Time</th>
+              <th>From</th>
+              <th>Going To</th>
+            </tr>
+          </thead>
+          <tbody id="table-body">
+            <!-- Rows are added by JavaScript -->
+          </tbody>
+        </table>
+      </div>
+
+      <div id="empty-message">No documents found.</div>
+
+      <div class="footer-note" id="footer-note"></div>
+    </div>
+  </div>
+
+
+  <script>
+    // ---------- Check login ----------
+    // If nobody is logged in, send them back to the login page
+    var loggedInUser = sessionStorage.getItem("loggedInUser");
+    if (!loggedInUser) {
+      window.location.href = "login.html";
+    }
+
+    // Show the username on the page
+    document.getElementById("user-name").textContent = loggedInUser;
+
+    // Log out: remove the saved user and go back to login
+    document.getElementById("logout-button").addEventListener("click", function () {
+      sessionStorage.removeItem("loggedInUser");
+      window.location.href = "login.html";
+    });
+
+
+    // ---------- Get the page elements ----------
+    var tableBody = document.getElementById("table-body");
+    var emptyMessage = document.getElementById("empty-message");
+    var footerNote = document.getElementById("footer-note");
+    var typeFilter = document.getElementById("type-filter");
+
+
+    // ---------- THE DATA ----------
+    // This is sample data for now.
+    // When the real data is finished, replace the list below with the real data.
+    // Each document needs these 4 things:
+    //   fileName - the name of the file, with its ending (like .docx)
+    //   time     - when it was sent
+    //   from     - who sent it
+    //   to       - where it is going
+    var documents = [
+      { fileName: "Budget Proposal 2026.xlsx",    time: "2026-12-14 09:15", from: "Accounting Office",   to: "Governor's Office" },
+      { fileName: "Memo on Road Repairs.docx",    time: "2026-12-14 10:30", from: "Engineering Office",  to: "Provincial Administrator" },
+      { fileName: "Tourism Presentation.pptx",    time: "2026-12-13 14:00", from: "Tourism Office",      to: "Sangguniang Panlalawigan" },
+      { fileName: "Signed Resolution No. 45.pdf", time: "2026-12-13 16:45", from: "Secretary to the SP", to: "Records Section" },
+      { fileName: "Site Photo - Bridge.jpg",      time: "2026-12-12 08:20", from: "Engineering Office",  to: "Provincial Administrator" },
+      { fileName: "Meeting Notes.txt",            time: "2026-12-12 11:05", from: "HR Office",           to: "Records Section" }
+    ];
+
+    // NOTE FOR LATER:
+    // When the Excel data is ready, you will only need to change the
+    // "documents" list above. The rest of the code can stay the same.
+
+
+    // ---------- Find out what kind of file it is ----------
+    // It looks at the ending of the file name (like .docx or .pdf)
+    function getFileType(fileName) {
+      var parts = fileName.toLowerCase().split(".");
+      var ending = parts[parts.length - 1]; // the last part after the dot
+
+      if (ending === "doc" || ending === "docx") {
+        return "Word";
+      } else if (ending === "xls" || ending === "xlsx" || ending === "csv") {
+        return "Excel";
+      } else if (ending === "ppt" || ending === "pptx") {
+        return "PowerPoint";
+      } else if (ending === "pdf") {
+        return "PDF";
+      } else if (ending === "jpg" || ending === "jpeg" || ending === "png" || ending === "gif") {
+        return "Image";
+      } else {
+        return "Other";
+      }
+    }
+
+
+    // ---------- Pick the color for each file type ----------
+    function getTagClass(fileType) {
+      if (fileType === "Word") {
+        return "tag tag-word";
+      } else if (fileType === "Excel") {
+        return "tag tag-excel";
+      } else if (fileType === "PowerPoint") {
+        return "tag tag-ppt";
+      } else if (fileType === "PDF") {
+        return "tag tag-pdf";
+      } else if (fileType === "Image") {
+        return "tag tag-image";
+      } else {
+        return "tag tag-other";
+      }
+    }
+
+
+    // ---------- Make one table cell ----------
+    function makeCell(text) {
+      var cell = document.createElement("td");
+      cell.textContent = text;
+      return cell;
+    }
+
+
+    // ---------- Show the documents in the table ----------
+    function showDocuments() {
+      var selectedType = typeFilter.value;
+
+      // Clear the table first
+      tableBody.innerHTML = "";
+
+      var shownCount = 0;
+
+      for (var i = 0; i < documents.length; i++) {
+        var doc = documents[i];
+        var fileType = getFileType(doc.fileName);
+
+        // Skip this document if it does not match the filter
+        if (selectedType !== "All" && fileType !== selectedType) {
+          continue;
+        }
+
+        var row = document.createElement("tr");
+
+        // File name
+        row.appendChild(makeCell(doc.fileName));
+
+        // File type (with color)
+        var typeCell = document.createElement("td");
+        var tag = document.createElement("span");
+        tag.className = getTagClass(fileType);
+        tag.textContent = fileType;
+        typeCell.appendChild(tag);
+        row.appendChild(typeCell);
+
+        // Time, From, Going To
+        row.appendChild(makeCell(doc.time));
+        row.appendChild(makeCell(doc.from));
+        row.appendChild(makeCell(doc.to));
+
+        tableBody.appendChild(row);
+        shownCount++;
+      }
+
+      // Show the "no documents" message if the table is empty
+      if (shownCount === 0) {
+        emptyMessage.style.display = "block";
+      } else {
+        emptyMessage.style.display = "none";
+      }
+
+      footerNote.textContent = "Showing " + shownCount + " of " + documents.length + " documents";
+    }
+
+
+    // ---------- Update the table when changes ----------
+    typeFilter.addEventListener("change", showDocuments);
+
+
+    // ---------- Show the table when the page first loads ----------
+    showDocuments();
+  </script>
+
+</body>
+</html>
