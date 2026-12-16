@@ -260,6 +260,39 @@
       outline: 2px solid #1e3a8a;
       outline-offset: 2px;
     }
+
+    /* ---------- Search box ---------- */
+    .search-bar {
+      margin-bottom: 15px;
+    }
+
+    .search-bar label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .search-input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px 12px;
+      border: 1px solid #94a3b8;
+      border-radius: 8px;
+      font-size: 14px;
+      background-color: white;
+    }
+
+    .search-input:focus {
+      outline: 2px solid #1e3a8a;
+      border-color: #1e3a8a;
+    }
+
+    .sender-empty {
+      padding: 10px 0 15px 0;
+      color: #64748b;
+      font-size: 14px;
+    }
   </style>
 </head>
 
@@ -276,6 +309,13 @@
 
   <!-- ===== Document table ===== -->
   <div class="container">
+
+    <!-- ===== Search: filters both tabs by file name or sender ===== -->
+    <div class="search-bar">
+      <label for="search-input">Search</label>
+      <input type="search" id="search-input" class="search-input"
+        placeholder="Search files or senders..." autocomplete="off">
+    </div>
 
     <!-- ===== Tabs: switch between the two cards ===== -->
     <div class="tab-bar" role="tablist">
@@ -370,6 +410,7 @@
     var emptyMessage = document.getElementById("empty-message");
     var footerNote = document.getElementById("footer-note");
     var typeFilter = document.getElementById("type-filter");
+    var searchInput = document.getElementById("search-input");
 
 
     // ---------- THE DATA ----------
@@ -436,6 +477,27 @@
     }
 
 
+    // ---------- Search: does this document match what was typed? ----------
+    // Checks the file name and the sender's name. Upper/lower case does not matter.
+    function matchesSearch(doc) {
+      var searchText = searchInput.value.trim().toLowerCase();
+      if (searchText === "") {
+        return true; // nothing typed, so everything matches
+      }
+      return doc.fileName.toLowerCase().indexOf(searchText) !== -1 ||
+        doc.sentBy.toLowerCase().indexOf(searchText) !== -1;
+    }
+
+
+    // ---------- Message shown when the search finds nothing ----------
+    function makeNoResultsMessage(text) {
+      var message = document.createElement("div");
+      message.className = "sender-empty";
+      message.textContent = text;
+      return message;
+    }
+
+
     // ---------- Make one table cell ----------
     function makeCell(text) {
       var cell = document.createElement("td");
@@ -459,6 +521,11 @@
 
         // Skip this document if it does not match the filter
         if (selectedType !== "All" && fileType !== selectedType) {
+          continue;
+        }
+
+        // Skip this document if it does not match the search
+        if (!matchesSearch(doc)) {
           continue;
         }
 
@@ -502,6 +569,10 @@
       // Step 1: count the files for each person
       var counts = {};
       for (var i = 0; i < documents.length; i++) {
+        // Only count documents that match the search
+        if (!matchesSearch(documents[i])) {
+          continue;
+        }
         var name = documents[i].sentBy;
         if (counts[name]) {
           counts[name] = counts[name] + 1;
@@ -516,6 +587,12 @@
         if (counts[person] > biggest) {
           biggest = counts[person];
         }
+      }
+
+      // Nothing matched the search
+      if (biggest === 0) {
+        graph.appendChild(makeNoResultsMessage("No senders match your search."));
+        return;
       }
 
       // Step 3: draw one row for each person
@@ -552,8 +629,14 @@
       var log = document.getElementById("upload-log");
       log.innerHTML = "";
 
-      // Make a copy of the list so the original order is not changed
-      var sorted = documents.slice();
+      // Make a list of only the documents that match the search
+      // (this is a new list, so the original order is not changed)
+      var sorted = documents.filter(matchesSearch);
+
+      if (sorted.length === 0) {
+        log.appendChild(makeNoResultsMessage("No uploads match your search."));
+        return;
+      }
 
       // Sort so the newest time comes first
       sorted.sort(function (a, b) {
@@ -623,10 +706,19 @@
     }
 
 
+    // ---------- Update everything when the filter or search changes ----------
+    function showEverything() {
+      showDocuments();
+      showSenderGraph();
+      showUploadLog();
+    }
+
+    typeFilter.addEventListener("change", showDocuments);
+    searchInput.addEventListener("input", showEverything);
+
+
     // ---------- Show everything when the page loads ----------
-    showDocuments();
-    showSenderGraph();
-    showUploadLog();
+    showEverything();
   </script>
 
 </body>
