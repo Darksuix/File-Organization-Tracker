@@ -310,6 +310,7 @@
             <tr>
               <th>File Name</th>
               <th>File Type</th>
+              <th>Sent By</th>
               <th>Time</th>
               <th>From</th>
               <th>Going To</th>
@@ -374,10 +375,11 @@
     // ---------- THE DATA ----------
     // This is sample data for now.
     // When the real data is finished, replace the list below with the real data.
-    // Each document needs these 4 things:
+    // Each document needs these 5 things:
     //   fileName - the name of the file, with its ending (like .docx)
+    //   sentBy   - the person who sent it
     //   time     - when it was sent
-    //   from     - who sent it
+    //   from     - the office it came from
     //   to       - where it is going
     var documents = [
       { fileName: "Budget Proposal 2026.xlsx", sentBy: "Maria Santos", time: "2026-12-14 09:15", from: "Accounting Office", to: "Governor's Office" },
@@ -473,7 +475,8 @@
         typeCell.appendChild(tag);
         row.appendChild(typeCell);
 
-        // Time, From, Going To
+        // Sent By, Time, From, Going To
+        row.appendChild(makeCell(doc.sentBy));
         row.appendChild(makeCell(doc.time));
         row.appendChild(makeCell(doc.from));
         row.appendChild(makeCell(doc.to));
